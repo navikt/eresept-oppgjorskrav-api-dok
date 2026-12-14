@@ -1,5 +1,10 @@
 # Endringslogg
 
+## 2026-12-14
+- [Takst](../takst/takst.md) — flyttet takst
+- [OpenAPI doc](openapi-external-oppgjorskrav.yaml) — la til openapi doc
+- [json schema](oppgjorskrav-v1-schema.json) — la til json schema
+
 ## 2026-11-13
 - [OppgjorsUtbetaling](oppgjorsutbetaling.md) — Presisering av status for null-oppgjør og ref. til flere oppgjørskrav, rettet eksempel
 - [M23](m23.md) — Presisering av status for null-oppgjør og ref. til flere oppgjørskrav
@@ -17,7 +22,7 @@
 - [Organisasjonsnumre](eresept_ok_oppgjorskrav.md) — Ytterligere presisering av orgnummer i token.
 
 ## 2026-06-26
-- [Takster](takst.md) — La til beskrivelse av taskter endepunkt
+- [Takster](../takst/takst.md) — La til beskrivelse av taskter endepunkt
 
 ## 2026-06-23
 - [Oppgjørskrav](oppgjorskrav.md) — La til beskrivelse av oppgjorskrav endepunkt

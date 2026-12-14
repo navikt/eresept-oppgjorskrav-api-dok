@@ -21,11 +21,18 @@ nav = [
             { "Oppgjørskrav" = "oppgjorskontroll/oppgjorskrav.md" },
             { "Oppgjørsresultat" = "oppgjorskontroll/oppgjorsresultat.md" },
             { "Oppgjørsutbetaling" = "oppgjorskontroll/oppgjorsutbetaling.md" },
-            { "Takster" = "oppgjorskontroll/takst.md" },
         ] },
         { "JWE ende-til-ende-kryptering" = "oppgjorskontroll/jwe_ende_til_ende_kryptering.md" },
         { "Endringslogg" = "oppgjorskontroll/endringslogg.md" },
+        { "OpenAPI doc (not xml endpoints" = "oppgjorskontroll/openapi-external-oppgjorskrav.yaml"},
+        { "v1.0 json schema" = "oppgjorskontroll/oppgjorskrav-v1-schema.json"},
     ] },
+    { "Takst" = [
+        { "Takster" = "takst/takst.md" },
+        { "Endringslogg" = "takst/endringslogg.md" },
+        { "OpenAPI doc" = "takst/openapi-external-takst.yaml" },
+        { "v2.0 json schema" = "takst/takster-v2-schema.json"}
+    ]}
 ]
 
 [project.theme]

@@ -1,0 +1,285 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+
+info:
+  title: eResept oppgjørskontroll - Takst (eksternt API)
+  version: 1.0.0
+  description: |
+    API for henting av takster fra eResept oppgjørskontroll.
+
+    Endepunktet krever et HelseID-utstedt access token. Tokenet må ha
+    scope `hdir:eresept-ok/takst` og audience `hdir:eresept-ok`.
+    Kallende virksomhet må ha en gyldig direkteoppgjørsavtale (APOP/APOS).
+  contact:
+    name: Team eResept
+
+tags:
+  - name: Takst
+    description: Henting av takster
+
+paths:
+  /takst/takster:
+    get:
+      operationId: getTakster
+      tags:
+        - Takst
+      summary: Hent takster
+      description: |
+        Returnerer takster med sats, egenandel, refusjonsbeløp, gyldighetsperiode,
+        refusjonshjemler og vilkår. Som standard returneres bare takster som er gyldige
+        i dag. Sett `includeInactive=true` for å ta med takster utenfor
+        gyldighetsperioden.
+      security:
+        - helseid:
+            - hdir:eresept-ok/takst
+      parameters:
+        - name: includeInactive
+          in: query
+          required: false
+          description: Ta med inaktive takster (utenfor gyldighetsperioden).
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Takst'
+              example:
+                - sats:
+                    v: 66.25
+                    u: NOK
+                  egenandel:
+                    v: 0.0
+                    u: NOK
+                  refusjonsbelop:
+                    v: 66.25
+                    u: NOK
+                  periode:
+                    gyldigFom: '2026-01-01'
+                  kreverUtlevering: true
+                  varenr: '999999'
+                  refusjonshjemler:
+                    - v: '950'
+                      dn: H-resept
+                      s: 2.16.578.1.12.4.1.1.7427
+                  kodeverk:
+                    v: AFS
+                    dn: Arbeidspris for farmasøytisk spesialtilvirkning
+                    s: 2.16.578.1.12.4.1.1.TAKST
+                  vilkar:
+                    - verdi: 16
+                      kodeverk:
+                        v: ALDERMIN
+                        dn: Alder lik eller større enn
+                        s: 2.16.578.1.12.4.1.1.xxxx
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Kallende virksomhet har ikke tillatelse til å kalle endepunktet.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+components:
+  securitySchemes:
+    helseid:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        HelseID-utstedt access token. Tokenet må ha scope
+        `hdir:eresept-ok/takst` og audience `hdir:eresept-ok`.
+
+  schemas:
+    Takst:
+      type: object
+      description: Én takst med sats, refusjonshjemler og vilkår.
+      additionalProperties: false
+      required:
+        - sats
+        - egenandel
+        - refusjonsbelop
+        - periode
+        - kreverUtlevering
+        - varenr
+        - refusjonshjemler
+        - kodeverk
+      properties:
+        sats:
+          allOf:
+            - $ref: '#/components/schemas/PositiveMonetaryAmount'
+          description: |
+            Total sats. Skal være lik egenandel + refusjonsbelop der det ikke er
+            vaksinasjon hvor pasienten i tillegg må betale vaksinen.
+        egenandel:
+          allOf:
+            - $ref: '#/components/schemas/NonNegativeMonetaryAmount'
+          description: Pasientens egenandel.
+        refusjonsbelop:
+          allOf:
+            - $ref: '#/components/schemas/PositiveMonetaryAmount'
+          description: Refusjonsandel.
+        periode:
+          $ref: '#/components/schemas/Periode'
+        kreverUtlevering:
+          type: boolean
+          description: Angir om utlevering er påkrevd.
+        varenr:
+          type: string
+          pattern: '^[0-9]{6}$'
+          description: Internt varenummer i Farmalogg som identifiserer taksten for en tjeneste i apotek.
+        refusjonshjemler:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/Refusjonshjemmel'
+          description: Identifikasjon av hjemler.
+        kodeverk:
+          allOf:
+            - $ref: '#/components/schemas/CodedValue'
+            - type: object
+              properties:
+                v:
+                  pattern: '[A-Z]+'
+                s:
+                  pattern: '2\.16\.578\.1\.12\.4\.1\.1\.(TJEN|TAKST)'
+          description: Identifikasjon av takst (kodeverk, kode, visningsnavn).
+        vilkar:
+          type: array
+          items:
+            $ref: '#/components/schemas/TakstVilkar'
+          description: Vilkår som gjelder generelt for satsen (alle refusjonsordninger).
+
+    Refusjonshjemmel:
+      allOf:
+        - $ref: '#/components/schemas/CodedValue'
+        - type: object
+          properties:
+            v:
+              pattern: '[1-9][0-9]{2}'
+            s:
+              const: 2.16.578.1.12.4.1.1.7427
+      description: Refusjonsordning (for eksempel H-resept, LAR).
+
+    TakstVilkar:
+      type: object
+      description: Vilkår knyttet til en takst.
+      additionalProperties: false
+      required:
+        - verdi
+        - kodeverk
+      properties:
+        verdi:
+          type: integer
+          description: Verdi på vilkåret, for eksempel alder eller vekt.
+        kodeverk:
+          allOf:
+            - $ref: '#/components/schemas/CodedValue'
+            - type: object
+              properties:
+                v:
+                  pattern: '[A-Z]+'
+                s:
+                  const: 2.16.578.1.12.4.1.1.xxxx
+          description: Identifikasjon av vilkår.
+
+    Periode:
+      type: object
+      description: Gyldighetsperiode.
+      additionalProperties: false
+      required:
+        - gyldigFom
+      properties:
+        gyldigFom:
+          type: string
+          format: date
+          description: Fra og med dato.
+        gyldigTom:
+          type: string
+          format: date
+          description: Til og med dato.
+
+    CodedValue:
+      type: object
+      description: CV (Coded Value) med OID-basert kodeverk.
+      additionalProperties: false
+      required:
+        - v
+        - dn
+        - s
+      properties:
+        v:
+          type: string
+          description: Kode (Value).
+        dn:
+          type: string
+          description: Visningsnavn (Display Name).
+        s:
+          type: string
+          description: Kodesystem (OID).
+        ot:
+          type: string
+          description: Originaltekst (Original Text).
+
+    MonetaryAmount:
+      type: object
+      description: MO (Monetary Amount) med beløp og valuta.
+      additionalProperties: false
+      required:
+        - v
+      properties:
+        v:
+          type: number
+          description: Beløp.
+        u:
+          type: string
+          const: NOK
+          description: Valutakode.
+
+    PositiveMonetaryAmount:
+      allOf:
+        - $ref: '#/components/schemas/MonetaryAmount'
+        - type: object
+          properties:
+            v:
+              exclusiveMinimum: 0
+
+    NonNegativeMonetaryAmount:
+      allOf:
+        - $ref: '#/components/schemas/MonetaryAmount'
+        - type: object
+          properties:
+            v:
+              minimum: 0
+
+    ProblemDetail:
+      type: object
+      description: Feilrespons etter RFC 9457 (Problem Details for HTTP APIs).
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI som identifiserer problemtypen.
+        title:
+          type: string
+          description: Kort, lesbar oppsummering av problemet.
+        status:
+          type: integer
+          description: HTTP-statuskode.
+        detail:
+          type: string
+          description: Detaljert forklaring av problemet.
+        instance:
+          type: string
+          format: uri
+          description: URI som identifiserer den konkrete forekomsten.

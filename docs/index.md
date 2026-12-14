@@ -9,3 +9,5 @@ Disse sidene beskriver tjenestene til Eresept OK.
 ## Tjenestene
 
 Eresept OKs tjeneste for oppgjørskontroll er beskrevet her: [Eresept OK oppgjørskrav](oppgjorskontroll/eresept_ok_oppgjorskrav.md)
+
+Eresept OKs tjeneste for oppgjørskontroll er beskrevet her: [Eresept OK oppgjørskrav](takst/takst.md)

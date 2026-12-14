@@ -40,7 +40,7 @@ Etter innsending kan krav følges opp ved å hente status og kontrollresultater.
 | [Send inn oppgjørskrav (JSON)](oppgjorskrav.md)                            | /oppgjorskrav/oppgjorskrav       | hdir:eresept-ok/oppgjorskrav | hdir:eresept-ok  | POST/JWE   | Innsending av oppgjørskrav                                               |
 | [Hent oppgjørsresultat for innsendt oppgjørskrav](oppgjorsresultat.md)     | /oppgjorskrav/oppgjorsresultat   | hdir:eresept-ok/oppgjorskrav | hdir:eresept-ok  | GET/JSON   | Returnerer Oppgjorsresultat for et enkelt krav.                          |
 | [Hent oppgjørsutbetaling for innsendt oppgjørskrav](oppgjorsutbetaling.md) | /oppgjorskrav/oppgjorsutbetaling | hdir:eresept-ok/oppgjorskrav | hdir:eresept-ok  | GET/JSON   | Returnerer Oppgjorsrutbetaling for et enkelt krav.                       |
-| [Hent takster](takst.md)                                                   | /takst/takster                   | hdir:eresept-ok/takst        | hdir:eresept-ok  | GET/JSON   | Returnerer takster, kun for apotek.                                      |
+| [Hent takster](../takst/takst.md)                                                   | /takst/takster                   | hdir:eresept-ok/takst        | hdir:eresept-ok  | GET/JSON   | Returnerer takster, kun for apotek.                                      |
 
 ### Typer endepunkt
 
@@ -114,6 +114,7 @@ Mer informasjon:
 
 
 ## Versjonering
+
 Header `x-api-version` brukes for å angi versjon dersom endringer gjør at det blir nødvendig å skille på versjoner.
 Gyldige versjoner er `1.0` og `2.0`.
 

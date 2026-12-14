@@ -1,0 +1,812 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eresept-oppgjorskrav.no/v1/2026-06-01",
+  "title": "OppgjorKravV1",
+  "description": "Schema for oppgjørskrav (M18) meldinger",
+  "type": "object",
+  "$defs": {
+    "CodedSimpleValue": {
+      "type": "object",
+      "description": "CS: Coded Simple Value",
+      "properties": {
+        "v": {
+          "type": "string",
+          "description": "Kode (Value)"
+        },
+        "dn": {
+          "type": "string",
+          "description": "Visningsnavn (Display Name)"
+        }
+      },
+      "required": [
+        "v",
+        "dn"
+      ],
+      "additionalProperties": false
+    },
+    "CodedValue": {
+      "type": "object",
+      "description": "CV: Coded Value med OID-basert kodeverk",
+      "properties": {
+        "v": {
+          "type": "string",
+          "description": "Kode (Value)"
+        },
+        "dn": {
+          "type": "string",
+          "description": "Visningsnavn (Display Name)"
+        },
+        "s": {
+          "type": "string",
+          "description": "Kodesystem OID"
+        },
+        "ot": {
+          "type": "string",
+          "description": "Originaltekst (Original Text)"
+        }
+      },
+      "required": [
+        "v",
+        "dn",
+        "s"
+      ],
+      "additionalProperties": false
+    },
+    "MonetaryAmount": {
+      "type": "object",
+      "description": "MO: Monetary Amount",
+      "properties": {
+        "v": {
+          "type": "number",
+          "description": "Beløp"
+        },
+        "u": {
+          "type": "string",
+          "description": "Valutakode",
+          "const": "NOK"
+        }
+      },
+      "required": [
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    "PositiveMonetaryAmount": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/MonetaryAmount"
+        },
+        {
+          "properties": {
+            "v": {
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "NonNegativeMonetaryAmount": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/MonetaryAmount"
+        },
+        {
+          "properties": {
+            "v": {
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "Ident": {
+      "type": "object",
+      "description": "Identifikasjon og type",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifikasjonsnummer/-streng"
+        },
+        "typeId": {
+          "$ref": "#/$defs/CodedValue",
+          "description": "Identifikasjonstype"
+        }
+      },
+      "required": [
+        "id",
+        "typeId"
+      ],
+      "additionalProperties": false
+    },
+    "NinIdent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Ident"
+        },
+        {
+          "properties": {
+            "id": {
+              "pattern": "^[0-9]{11}$"
+            },
+            "typeId": {
+              "properties": {
+                "v": {
+                  "const": "FNR"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.8116"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HprIdent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Ident"
+        },
+        {
+          "properties": {
+            "id": {
+              "pattern": "^[0-9]{7,9}$"
+            },
+            "typeId": {
+              "properties": {
+                "v": {
+                  "const": "HPR"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.8116"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Spesialitet": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CodedValue"
+        },
+        {
+          "properties": {
+            "v": {
+              "pattern": "[0-9]{1,3}"
+            },
+            "s": {
+              "const": "2.16.578.1.12.4.1.1.7426"
+            }
+          }
+        }
+      ]
+    },
+    "InstitusjonsId": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/CodedValue"
+        },
+        {
+          "properties": {
+            "v": {
+              "pattern": "^[0-9]{5,8}$"
+            },
+            "s": {
+              "const": "2.16.578.1.12.4.1.1.3512"
+            }
+          }
+        }
+      ]
+    },
+    "OppgjorHjemmel": {
+      "type": "object",
+      "properties": {
+        "refHjemmel": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^[1-9][0-9]{2}$"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.7427"
+                }
+              }
+            }
+          ]
+        },
+        "refKode": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^[-A-Z][-.A-Za-z0-9]{2}[-.A-Za-z0-9]{0,4}$"
+                },
+                "s": {
+                  "pattern": "^2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7110|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7170|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7434|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7435$"
+                }
+              }
+            }
+          ]
+        },
+        "vedtaksEnh": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^0366|2300|9900$"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.7425"
+                }
+              }
+            }
+          ]
+        },
+        "vedtaksdato": {
+          "type": "string",
+          "format": "date",
+          "description": "Vedtaksdato (YYYY-MM-DD)"
+        }
+      },
+      "required": [
+        "refHjemmel"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorPris": {
+      "type": "object",
+      "properties": {
+        "pris": {
+          "$ref": "#/$defs/PositiveMonetaryAmount",
+          "description": "Utsalgspris"
+        },
+        "innpris": {
+          "$ref": "#/$defs/PositiveMonetaryAmount",
+          "description": "Innkjøpspris"
+        }
+      },
+      "required": [
+        "pris"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorVare": {
+      "type": "object",
+      "properties": {
+        "navn": {
+          "type": "string",
+          "description": "Varenavn"
+        },
+        "nr": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]+$",
+          "description": "Varenummer"
+        },
+        "atc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 7,
+          "pattern": "^[ABCDGHJLMNPRSV][0-9A-Z]{0,6}$",
+          "description": "ATC-kode"
+        },
+        "antall": {
+          "type": "number",
+          "description": "Antall"
+        },
+        "pris": {
+          "$ref": "#/$defs/OppgjorPris"
+        }
+      },
+      "required": [
+        "navn",
+        "nr",
+        "antall",
+        "pris"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorEgenandel": {
+      "type": "object",
+      "properties": {
+        "egenandel": {
+          "$ref": "#/$defs/MonetaryAmount"
+        },
+        "egenandelKode": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^[BFGKMSVY]$"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.7415"
+                }
+              }
+            }
+          ]
+        },
+        "betTidl": {
+          "$ref": "#/$defs/MonetaryAmount",
+          "description": "Betalt tidligere"
+        }
+      },
+      "required": [
+        "egenandel"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorEEA": {
+      "type": "object",
+      "properties": {
+        "eeaDok": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^E112|E123|EHIC|HAST|PASS|DA1|MEDI|S1|S2|S3$"
+                },
+                "s": {
+                  "pattern": "2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7416|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7462"
+                }
+              }
+            }
+          ],
+          "description": "EØS-dokumentasjon"
+        },
+        "eeaCardId": {
+          "type": "string"
+        },
+        "eeaId": {
+          "type": "string"
+        },
+        "eeaTrygdekontorNavn": {
+          "type": "string"
+        },
+        "eeaTrygdekontorNr": {
+          "type": "string"
+        },
+        "eeaGyldighetFra": {
+          "type": "string",
+          "format": "date"
+        },
+        "eeaGyldighetTil": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "eeaDok"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorPasient": {
+      "type": "object",
+      "properties": {
+        "ident": {
+          "$ref": "#/$defs/NinIdent"
+        },
+        "fornavn": {
+          "type": "string"
+        },
+        "mellomnavn": {
+          "type": "string"
+        },
+        "etternavn": {
+          "type": "string"
+        },
+        "fodselsdato": {
+          "type": "string",
+          "format": "date"
+        },
+        "kommune": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedSimpleValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}$"
+                }
+              }
+            }
+          ]
+        },
+        "kjonn": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedSimpleValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "type": "string",
+                  "pattern": "^[0129]$"
+                }
+              }
+            }
+          ]
+        },
+        "arbeidstakerNorge": {
+          "type": "boolean"
+        },
+        "konvensjonsland": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^[A-Z][A-Z]$"
+                },
+                "s": {
+                  "pattern": "2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.9043|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7439"
+                }
+              }
+            }
+          ]
+        },
+        "dokumentasjon": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^A|E112|E123|EHIC|HAST|PASS|DA1|MEDI|S1|S2|S3$"
+                },
+                "s": {
+                  "pattern": "2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7416|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7462"
+                }
+              }
+            }
+          ]
+        },
+        "vernepliktig": {
+          "type": "boolean",
+          "default": false
+        },
+        "egenandel": {
+          "$ref": "#/$defs/OppgjorEgenandel"
+        },
+        "eEA": {
+          "$ref": "#/$defs/OppgjorEEA"
+        }
+      },
+      "required": [
+        "egenandel",
+        "vernepliktig"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorInstiturert": {
+      "type": "object",
+      "properties": {
+        "fornavn": {
+          "type": "string"
+        },
+        "etternavn": {
+          "type": "string"
+        },
+        "spesialitet": {
+          "$ref": "#/$defs/Spesialitet"
+        },
+        "inst": {
+          "type": "string"
+        },
+        "dept": {
+          "type": "string"
+        },
+        "institusjonsId": {
+          "$ref": "#/$defs/InstitusjonsId"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OppgjorRekvirent": {
+      "type": "object",
+      "properties": {
+        "ident": {
+          "$ref": "#/$defs/HprIdent"
+        },
+        "fornavn": {
+          "type": "string"
+        },
+        "etternavn": {
+          "type": "string"
+        },
+        "spesialitet": {
+          "$ref": "#/$defs/Spesialitet"
+        },
+        "inst": {
+          "type": "string"
+        },
+        "dept": {
+          "type": "string"
+        },
+        "rekvirentNordisk": {
+          "type": "boolean"
+        },
+        "institusjonsId": {
+          "$ref": "#/$defs/InstitusjonsId"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OppgjorResept": {
+      "type": "object",
+      "properties": {
+        "forskrivningsdato": {
+          "type": "string",
+          "format": "date"
+        },
+        "avsluttet": {
+          "type": "boolean"
+        },
+        "instituert": {
+          "$ref": "#/$defs/OppgjorInstiturert"
+        },
+        "rekvirent": {
+          "$ref": "#/$defs/OppgjorRekvirent"
+        }
+      },
+      "required": [
+        "forskrivningsdato",
+        "rekvirent"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorIntervensjon": {
+      "type": "object",
+      "properties": {
+        "kode": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^[1-4][01][0-9]$"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.7412"
+                }
+              }
+            }
+          ]
+        },
+        "endringstype": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedSimpleValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "type": "string",
+                  "pattern": "^[DPRV]$"
+                }
+              }
+            }
+          ]
+        },
+        "konfKunde": {
+          "type": "boolean"
+        },
+        "ident": {
+          "$ref": "#/$defs/HprIdent"
+        }
+      },
+      "required": [
+        "kode",
+        "endringstype"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorUtlevering": {
+      "type": "object",
+      "properties": {
+        "registreringsdato": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Registreringsdato (ISO 8601 med tidssone)"
+        },
+        "utleveringsdato": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Utleveringsdato (ISO 8601 med tidssone)"
+        },
+        "bytteReservasjon": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedSimpleValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "type": "string",
+                  "pattern": "^[1234]$"
+                }
+              }
+            }
+          ]
+        },
+        "arbeidspris": {
+          "$ref": "#/$defs/MonetaryAmount"
+        },
+        "nodekspedisjon": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedSimpleValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "type": "string",
+                  "pattern": "^[12]$"
+                }
+              }
+            }
+          ]
+        },
+        "reseptType": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "^[012EPU]$"
+                },
+                "s": {
+                  "pattern": "2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7414|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.7491"
+                }
+              }
+            }
+          ]
+        },
+        "multidose": {
+          "type": "boolean",
+          "default": false
+        },
+        "vareSendtPasient": {
+          "type": "boolean",
+          "default": false
+        },
+        "hjemmel": {
+          "$ref": "#/$defs/OppgjorHjemmel"
+        },
+        "pasient": {
+          "$ref": "#/$defs/OppgjorPasient"
+        },
+        "resept": {
+          "$ref": "#/$defs/OppgjorResept"
+        },
+        "intervensjon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OppgjorIntervensjon"
+          },
+          "default": []
+        },
+        "vare": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OppgjorVare"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "registreringsdato",
+        "utleveringsdato",
+        "nodekspedisjon",
+        "reseptType",
+        "multidose",
+        "vareSendtPasient",
+        "pasient",
+        "vare"
+      ],
+      "additionalProperties": false
+    },
+    "OppgjorRegning": {
+      "type": "object",
+      "properties": {
+        "regningsNr": {
+          "type": "string",
+          "description": "Regningsnummer (UUID)"
+        },
+        "sumRefusjon": {
+          "$ref": "#/$defs/MonetaryAmount",
+          "description": "Sum refusjonskrav"
+        },
+        "krediteringRef": {
+          "type": "string",
+          "description": "Referanse til opprinnelig regning ved kreditering"
+        },
+        "reseptId": {
+          "type": "string",
+          "description": "Resept-ID"
+        },
+        "utlevering": {
+          "$ref": "#/$defs/OppgjorUtlevering"
+        }
+      },
+      "required": [
+        "regningsNr",
+        "sumRefusjon",
+        "utlevering"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "oppgjorsNr": {
+      "type": "string",
+      "description": "Oppgjørsnummer (UUID)"
+    },
+    "refKrav": {
+      "$ref": "#/$defs/MonetaryAmount",
+      "description": "Totalt refusjonskrav"
+    },
+    "antEnkeltregninger": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Antall enkeltregninger"
+    },
+    "avsenderDato": {
+      "type": "string",
+      "format": "date",
+      "description": "Dato oppgjørskravet ble sendt (YYYY-MM-DD)"
+    },
+    "enkeltregning": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/OppgjorRegning"
+      },
+      "minItems": 1,
+      "description": "Liste over enkeltregninger"
+    },
+    "m1": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "M1-referanser"
+    }
+  },
+  "required": [
+    "oppgjorsNr",
+    "refKrav",
+    "antEnkeltregninger",
+    "avsenderDato",
+    "enkeltregning"
+  ],
+  "additionalProperties": false
+}

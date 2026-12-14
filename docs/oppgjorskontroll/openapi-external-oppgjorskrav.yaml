@@ -1,0 +1,611 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+
+info:
+  title: eResept oppgjørskontroll - Oppgjørskrav (eksternt API)
+  version: 1.0.0
+  description: |
+    Eksternt API for innsending av oppgjørskrav og henting av status,
+    oppgjørsresultat, utbetaling og vedtaksbrev i eResept oppgjørskontroll.
+
+    Endepunktet krever et HelseID-utstedt access token. Tokenet må ha
+    scope `hdir:eresept-ok/oppgjorskrav` og audience `hdir:eresept-ok`.
+    Kallende virksomhet må ha en gyldig direkteoppgjørsavtale.
+
+    Noen endepunkter er versjonert med HTTP-headeren `x-api-version`.
+  contact:
+    name: Team eResept
+
+tags:
+  - name: Oppgjørskrav
+    description: Innsending av oppgjørskrav og henting av status og svar
+
+paths:
+  /oppgjorskrav/ping:
+    get:
+      operationId: ping
+      tags:
+        - Oppgjørskrav
+      summary: Ping
+      description: Svarer `pong` hvis konsumenten er satt opp korrekt.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      responses:
+        '200':
+          description: Konsumenten er klar.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: pong
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/jwk:
+    get:
+      operationId: getJwk
+      tags:
+        - Oppgjørskrav
+      summary: Hent gjeldende offentlig JWK
+      description: Returnerer gjeldende offentlig JWK som brukes til å kryptere innsendte data.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      responses:
+        '200':
+          description: Offentlig JWK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JWK'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/status:
+    get:
+      operationId: getOppgjorskravStatus
+      tags:
+        - Oppgjørskrav
+      summary: Hent status for oppgjørskrav
+      description: Henter status for ett eller flere oppgjørsnummer.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      parameters:
+        - name: oppgjorsnr
+          in: query
+          required: true
+          description: Oppgjørsnummer, kommaseparert.
+          schema:
+            type: string
+          example: '12345,12346'
+      responses:
+        '200':
+          description: Status for oppgjørskrav.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OppgjorStatus'
+        '400':
+          description: Ugyldig forespørsel.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/oppgjorsresultat:
+    get:
+      operationId: getOppgjorsresultat
+      tags:
+        - Oppgjørskrav
+      summary: Hent oppgjørsresultat
+      description: Henter oppgjørsresultat (JSON) når oppgjørskravet er ferdig behandlet.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      parameters:
+        - name: oppgjorsnr
+          in: query
+          required: true
+          description: Oppgjørsnummer.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Oppgjørsresultat.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                description: Oppgjørsresultat i JSON-format.
+        '204':
+          description: Oppgjørsresultat finnes ikke, eller oppgjørskravet er ikke ferdig behandlet.
+        '400':
+          description: Oppgjørskravet finnes ikke eller forespørselen er ugyldig.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/oppgjorsutbetaling:
+    get:
+      operationId: getOppgjorsutbetaling
+      tags:
+        - Oppgjørskrav
+      summary: Hent oppgjørsutbetaling
+      description: Henter oppgjørsutbetaling (JSON) når oppgjørskravet er ferdig behandlet og utbetaling er utført.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      parameters:
+        - name: oppgjorsnr
+          in: query
+          required: true
+          description: Oppgjørsnummer.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Oppgjørsutbetaling.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                description: Oppgjørsutbetaling i JSON-format.
+        '204':
+          description: Oppgjørsutbetaling finnes ikke, eller oppgjørskravet er ikke ferdig behandlet.
+        '400':
+          description: Oppgjørskravet finnes ikke eller forespørselen er ugyldig.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/vedtaksbrev:
+    get:
+      operationId: getVedtaksbrev
+      tags:
+        - Oppgjørskrav
+      summary: Hent vedtaksbrev
+      description: Henter vedtaksbrev (PDF) når oppgjørskravet er ferdig behandlet og utbetaling er utført.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      parameters:
+        - name: oppgjorsnr
+          in: query
+          required: true
+          description: Oppgjørsnummer.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Vedtaksbrev (PDF).
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '204':
+          description: Vedtaksbrev finnes ikke, eller oppgjørskravet er ikke ferdig behandlet.
+        '400':
+          description: Oppgjørskravet finnes ikke eller forespørselen er ugyldig.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/validate:
+    post:
+      operationId: validateOppgjorskrav
+      tags:
+        - Oppgjørskrav
+      summary: Valider oppgjørskrav
+      description: |
+        Validerer oppgjørskrav mot JSON-skjema for valgt versjon.
+        Payloaden er kryptert (JWE/JOSE) og sendes som tekst.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      parameters:
+        - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              description: Kryptert oppgjørskrav (JWE/JOSE).
+          application/jose:
+            schema:
+              type: string
+              description: Kryptert oppgjørskrav (JWE/JOSE).
+          application/jose+jwt:
+            schema:
+              type: string
+              description: Kryptert oppgjørskrav (JWE/JWT), versjon 1.0.
+          application/jose+json:
+            schema:
+              type: string
+              description: Kryptert oppgjørskrav (JOSE JSON), versjon 2.0.
+      responses:
+        '204':
+          description: Oppgjørskravet er gyldig.
+        '400':
+          description: Ugyldig JSON eller valideringsfeil.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '413':
+          description: Payload for stor.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Uventet feil.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '503':
+          description: Midlertidig utilgjengelig.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/schema:
+    get:
+      operationId: getOppgjorskravSchema
+      tags:
+        - Oppgjørskrav
+      summary: Hent oppgjørskrav-skjema
+      description: Returnerer JSON-skjema for oppgjørskrav for valgt versjon.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      parameters:
+        - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: JSON-skjema for oppgjørskrav.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                description: JSON Schema for oppgjørskrav.
+        '400':
+          description: Ugyldig forespørsel.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /oppgjorskrav/oppgjorskrav:
+    post:
+      operationId: submitOppgjorskravV1
+      tags:
+        - Oppgjørskrav
+      summary: Send inn oppgjørskrav (v1)
+      description: |
+        Sender inn oppgjørskrav versjon 1.0. Payloaden er kryptert (JWE/JOSE)
+        og sendes som tekst.
+      security:
+        - helseid:
+            - hdir:eresept-ok/oppgjorskrav
+      parameters:
+        - name: x-api-version
+          in: header
+          required: true
+          description: API-versjon. Denne operasjonen støtter `1.0`.
+          schema:
+            type: string
+            enum:
+              - '1.0'
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              description: Kryptert oppgjørskrav (JWE/JOSE).
+          application/jose:
+            schema:
+              type: string
+              description: Kryptert oppgjørskrav (JWE/JOSE).
+          application/jose+json:
+            schema:
+              type: string
+              description: Kryptert oppgjørskrav (JOSE JSON).
+      responses:
+        '204':
+          description: Oppgjørskravet er mottatt.
+        '400':
+          description: Ugyldig payload eller ugyldige fødselsnumre.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Manglende eller ugyldig access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '413':
+          description: Payload for stor.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '451':
+          description: Konsumenten mangler avtale.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Uventet feil.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '503':
+          description: Midlertidig utilgjengelig.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+components:
+  securitySchemes:
+    helseid:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        HelseID-utstedt access token. Tokenet må ha scope
+        `hdir:eresept-ok/oppgjorskrav` og audience `hdir:eresept-ok`.
+
+  parameters:
+    ApiVersion:
+      name: x-api-version
+      in: header
+      required: true
+      description: API-versjon (`1.0` eller `2.0`).
+      schema:
+        type: string
+        enum:
+          - '1.0'
+          - '2.0'
+
+  schemas:
+    OppgjorStatus:
+      type: object
+      description: Status for et oppgjørskrav.
+      additionalProperties: false
+      required:
+        - oppgjorsNr
+        - status
+        - merknad
+        - antallRegninger
+        - krav
+        - godkjent
+      properties:
+        oppgjorsNr:
+          type: string
+          description: Oppgjørsnummer.
+        status:
+          $ref: '#/components/schemas/StatusKode'
+        mottatt:
+          type: string
+          format: date-time
+          description: Tidspunkt for mottak.
+        merknad:
+          type: array
+          items:
+            $ref: '#/components/schemas/Merknad'
+          description: Merknader knyttet til oppgjørskravet.
+        antallRegninger:
+          type: integer
+          minimum: 0
+          description: Antall regninger i oppgjørskravet.
+        krav:
+          $ref: '#/components/schemas/MonetaryAmount'
+        godkjent:
+          $ref: '#/components/schemas/MonetaryAmount'
+        utbetalingsnr:
+          type: string
+          description: Utbetalingsnummer. Settes når status er utbetalt.
+
+    StatusKode:
+      type: object
+      description: Statuskode med visningsnavn.
+      additionalProperties: false
+      required:
+        - v
+        - dn
+      properties:
+        v:
+          type: string
+          description: Kodeverdi.
+        dn:
+          type: string
+          description: Visningsnavn.
+
+    Merknad:
+      type: object
+      description: Merknad med kode og beskrivelse.
+      additionalProperties: false
+      required:
+        - v
+        - dn
+      properties:
+        v:
+          type: string
+          description: Merknadskode.
+        dn:
+          type: string
+          description: Beskrivelse.
+
+    MonetaryAmount:
+      type: object
+      description: Beløp med valuta.
+      additionalProperties: false
+      required:
+        - v
+        - u
+      properties:
+        v:
+          type: number
+          description: Beløp.
+        u:
+          type: string
+          description: Valutakode.
+          example: NOK
+
+    JWK:
+      type: object
+      description: Offentlig JSON Web Key.
+      additionalProperties: true
+      properties:
+        kty:
+          type: string
+          description: Nøkkeltype.
+        kid:
+          type: string
+          description: Nøkkel-ID.
+        use:
+          type: string
+          description: Bruksområde.
+        alg:
+          type: string
+          description: Algoritme.
+        n:
+          type: string
+          description: Modulus (RSA).
+        e:
+          type: string
+          description: Eksponent (RSA).
+
+    ProblemDetail:
+      type: object
+      description: Feilrespons etter RFC 9457 (Problem Details for HTTP APIs).
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI som identifiserer problemtypen.
+        title:
+          type: string
+          description: Kort, lesbar oppsummering av problemet.
+        status:
+          type: integer
+          description: HTTP-statuskode.
+        detail:
+          type: string
+          description: Detaljert forklaring av problemet.
+        instance:
+          type: string
+          format: uri
+          description: URI som identifiserer den konkrete forekomsten.

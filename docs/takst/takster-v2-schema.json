@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eresept-takst.no/v1/2026-12-01",
+  "title": "Takster",
+  "description": "Schema for takster, refusjon, hjemler og vilkår",
+  "type": "array",
+  "$defs": {
+    "CodedValue": {
+      "type": "object",
+      "description": "CV: Coded Value med OID-basert kodeverk",
+      "properties": {
+        "v": {
+          "type": "string",
+          "description": "Kode (Value)"
+        },
+        "dn": {
+          "type": "string",
+          "description": "Visningsnavn (Display Name)"
+        },
+        "s": {
+          "type": "string",
+          "description": "Kodesystem OID"
+        },
+        "ot": {
+          "type": "string",
+          "description": "Originaltekst (Original Text)"
+        }
+      },
+      "required": [
+        "v",
+        "dn",
+        "s"
+      ],
+      "additionalProperties": false
+    },
+    "MonetaryAmount": {
+      "type": "object",
+      "description": "MO: Monetary Amount",
+      "properties": {
+        "v": {
+          "type": "number",
+          "description": "Beløp"
+        },
+        "u": {
+          "type": "string",
+          "description": "Valutakode",
+          "const": "NOK"
+        }
+      },
+      "required": [
+        "v"
+      ],
+      "additionalProperties": false
+    },
+    "PositiveMonetaryAmount": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/MonetaryAmount"
+        },
+        {
+          "properties": {
+            "v": {
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "NonNegativeMonetaryAmount": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/MonetaryAmount"
+        },
+        {
+          "properties": {
+            "v": {
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "takst": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sats",
+        "egenandel",
+        "refusjonsbelop",
+        "periode",
+        "kreverUtlevering",
+        "varenr",
+        "hjemler",
+        "kodeverk"
+      ],
+      "properties": {
+        "sats": {
+          "$ref": "#/$defs/PositiveMonetaryAmount",
+          "description": "Total sats. Skal være lik egenandel + refusjonsbelop der det ikke er vaksinasjon hvor pasienten i tillegg må betale vaksinen"
+        },
+        "egenandel": {
+          "$ref": "#/$defs/NonNegativeMonetaryAmount",
+          "description": "Pasientens egenandel"
+        },
+        "refusjonsbelop": {
+          "$ref": "#/$defs/PositiveMonetaryAmount",
+          "description": "Resusjonsandel"
+        },
+        "periode": {
+          "$ref": "#/$defs/periode"
+        },
+        "kreverUtlevering": {
+          "type": "boolean",
+          "description": "Angir om utlevering er påkrevd"
+        },
+        "varenr": {
+          "type": "string",
+          "pattern": "^[0-9]{6}$",
+          "description": "Internt varenummer i Farmalogg som identifiserer taksten for en tjeneste i apotek"
+        },
+        "hjemler": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hjemmel"
+          },
+          "minItems": 1
+        },
+        "kodeverk": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "[A-Z]+"
+                },
+                "s": {
+                  "pattern": "2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.TJEN|2\\.16\\.578\\.1\\.12\\.4\\.1\\.1\\.TAKST"
+                }
+              }
+            }
+          ],
+          "description": "Identifikasjon av sats (kodeverk, kode, visningsnavn)"
+        },
+        "vilkar": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vilkar"
+          },
+          "description": "Vilkår som gjelder generelt for satsen (alle refusjonsordninger)"
+        }
+      }
+    },
+    "periode": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Gyldighetsperiode",
+      "required": [
+        "gyldigFom"
+      ],
+      "properties": {
+        "gyldigFom": {
+          "type": "string",
+          "format": "date",
+          "description": "Fra og med dato"
+        },
+        "gyldigTom": {
+          "type": "string",
+          "format": "date",
+          "description": "Til og med dato"
+        }
+      }
+    },
+    "hjemmel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refusjonshjemmel"
+      ],
+      "properties": {
+        "refusjonshjemmel": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "[1-9][0-9]{2}"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.7427"
+                }
+              }
+            }
+          ],
+          "description": "Refusjonsordning (f.eks. H‑resept, LAR)"
+        }
+      }
+    },
+    "vilkar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdi",
+        "kodeverk"
+      ],
+      "properties": {
+        "verdi": {
+          "type": "integer",
+          "description": "Verdier på vilkår som har f.eks. vekt og alder"
+        },
+        "kodeverk": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/CodedValue"
+            },
+            {
+              "properties": {
+                "v": {
+                  "pattern": "[A-Z]+"
+                },
+                "s": {
+                  "const": "2.16.578.1.12.4.1.1.xxxx"
+                }
+              }
+            }
+          ],
+          "description": "Identifikasjon av vilkår"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}
