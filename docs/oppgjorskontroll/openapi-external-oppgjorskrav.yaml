@@ -38,7 +38,8 @@ paths:
             text/plain:
               schema:
                 type: string
-              example: pong
+              example:
+                - pong
         '401':
           description: Manglende eller ugyldig access token.
           content:
@@ -99,7 +100,8 @@ paths:
           description: Oppgjørsnummer, kommaseparert.
           schema:
             type: string
-          example: '12345,12346'
+          example:
+            - 12345,12346
       responses:
         '200':
           description: Status for oppgjørskrav.
@@ -562,7 +564,8 @@ components:
         u:
           type: string
           description: Valutakode.
-          example: NOK
+          examples:
+            - NOK
 
     JWK:
       type: object
