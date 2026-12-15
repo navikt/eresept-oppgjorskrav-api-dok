@@ -24,8 +24,8 @@ Endepunkt for takster.
 |   └─ gydligTom| Date| Gyldig til og med dato, valgfri|
 | └─ kreverUtlevering            | Boolean| Angir om utlevering er påkrevd|
 | └─ varenr        | String| Internt varenummer i Farmalogg som identifiserer taksten for en tjeneste i apotek|
-| └─ hjemler            |||
-|   └─ refusjonshjemmel| CV| Refusjonsordning (f.eks. H‑resept, LAR)|
+| └─ refusjonshjemler            | Array| |
+|   └─ | CV| Refusjonsordning (f.eks. H‑resept, LAR)|
 | └─ kodeverk            | CV| Identifikasjon av sats (kodeverk, kode, visningsnavn|
 | └─ vilkar            | Array| Identifikasjon av vilkår|
 |   └─ kodeverk| CV||
