@@ -15,21 +15,21 @@ Endepunkt for takster.
 
 | Felt               | Type           | Beskrivelse                                                                        |
 |-------------------------------|----------------|------------------------------------------------------------------------------------|
-| takster            | Array          | Liste med takster | 
+|             | Array          | Liste med takster | 
 | └─ sats            | MO| Total sats. Skal være lik egenandel + refusjonsbelop der det ikke er vaksinasjon hvor pasienten i tillegg må betale vaksinen|
 | └─ egeandel            | MO| Pasientens egenandel|
 | └─ refusjonsbelop            | MO| Resusjonsandel|
 | └─ periode            || Gyldighetsperiode|
-|   └─ gydligFom| Date| Gyldig fra og med dato|
-|   └─ gydligTom| Date| Gyldig til og med dato, valgfri|
+| └─── gydligFom| Date| Gyldig fra og med dato|
+| └─── gydligTom| Date| Gyldig til og med dato, valgfri|
 | └─ kreverUtlevering            | Boolean| Angir om utlevering er påkrevd|
 | └─ varenr        | String| Internt varenummer i Farmalogg som identifiserer taksten for en tjeneste i apotek|
 | └─ refusjonshjemler            | Array| |
-|   └─ | CV| Refusjonsordning (f.eks. H‑resept, LAR)|
+| └─── | CV| Refusjonsordning (f.eks. H‑resept, LAR)|
 | └─ kodeverk            | CV| Identifikasjon av sats (kodeverk, kode, visningsnavn|
 | └─ vilkar            | Array| Identifikasjon av vilkår|
-|   └─ kodeverk| CV||
-|   └─ verdi| Number| Verdier på vilkår som har f.eks. vekt og alder|
+| └───  kodeverk| CV||
+| └───  verdi| Number| Verdier på vilkår som har f.eks. vekt og alder|
 
 
 | Status | Response | Forklaring                                                             |
