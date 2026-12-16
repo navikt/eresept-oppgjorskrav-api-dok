@@ -29,13 +29,14 @@ Endepunkt for takster.
 | └─ kodeverk            | CV| Identifikasjon av sats (kodeverk, kode, visningsnavn|
 | └─ vilkar            | Array| Identifikasjon av vilkår|
 | └───  kodeverk| CV||
-| └───  verdi| Number| Verdier på vilkår som har f.eks. vekt og alder|
+| └───  verdi| Number| Verdier på vilkår som har f.eks. fødselsår, alder|
+| └───  forklaring| String| Utfyllende forklaring|
 
 
 | Status | Response | Forklaring                                                             |
 |--------|----------|------------------------------------------------------------------------|
 | 200    | Takster  | Takster                                                                |
-| 451    |          | Direkteoppgjørsavtale er ikke på plass, eller utleverer er ikke apotek |
+| 451    |          | Avtale er ikke på plass |
 
 Eksempel på request-url:
 
@@ -79,6 +80,7 @@ Eksempel på response:
     "vilkar": [
       {
         "verdi": 16,
+        "forklaring": "Pasient må være 16 år gammel eller eldre",
         "kodeverk": {
           "v": "ALDERMIN",
           "dn": "Alder lik eller større enn",

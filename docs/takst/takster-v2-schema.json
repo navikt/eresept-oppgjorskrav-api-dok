@@ -129,6 +129,10 @@
           "type": "integer",
           "description": "Verdier på vilkår som har f.eks. vekt og alder"
         },
+        "forklaring": {
+          "type": "string",
+          "description": "Utfyllende forklaring"
+        },
         "kodeverk": {
           "allOf": [
             {
