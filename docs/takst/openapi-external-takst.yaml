@@ -9,7 +9,7 @@ info:
 
     Endepunktet krever et HelseID-utstedt access token. Tokenet må ha
     scope `hdir:eresept-ok/takst` og audience `hdir:eresept-ok`.
-    Kallende virksomhet kan kun være Farmalogg (trenger ikke direkteoppgjørsavtale).
+    Kallende virksomhet må ha en gyldig direkteoppgjørsavtale (APOP/APOS).
   contact:
     name: Team eResept
 
@@ -73,7 +73,6 @@ paths:
                     s: 2.16.578.1.12.4.1.1.TAKST
                   vilkar:
                     - verdi: 16
-                      forklaring: Må være 16 år gammel eller eldre
                       kodeverk:
                         v: ALDERMIN
                         dn: Alder lik eller større enn
@@ -183,9 +182,6 @@ components:
         verdi:
           type: integer
           description: Verdi på vilkåret, for eksempel alder eller vekt.
-        forklaring:
-          type: string
-          description: Utfyllende forklaring
         kodeverk:
           allOf:
             - $ref: '#/components/schemas/CodedValue'

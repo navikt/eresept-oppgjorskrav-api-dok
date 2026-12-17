@@ -107,10 +107,10 @@ Mer informasjon:
 
 ## Miljøer
 
-| Miljø | KUHR Krav API URL                                                                      | Maskinporten                                                                                                                               | HelseID                                                                                                                              |
-| ----- |----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| DEV   | [https://teameresept-gw.ekstern.dev.nav.no](https://teameresept-gw.ekstern.dev.nav.no) | [https://test.maskinporten.no/.well-known/oauth-authorization-server](https://test.maskinporten.no/.well-known/oauth-authorization-server) | [https://helseid-sts.test.nhn.no/.well-known/openid-configuration](https://helseid-sts.test.nhn.no/.well-known/openid-configuration) |
-| PROD  | [https://teameresept-gw.nav.no](https://teameresept-gw.nav.no)                         | [https://maskinporten.no/.well-known/oauth-authorization-server](https://maskinporten.no/.well-known/oauth-authorization-server)           | [https://helseid-sts.nhn.no/.well-known/openid-configuration](https://helseid-sts.nhn.no/.well-known/openid-configuration)           |
+| Miljø |  |                                                                       
+| ----- |----------------------------------------------------------------------------------------|
+| DEV   | [https://teameresept-gw.ekstern.dev.nav.no](https://teameresept-gw.ekstern.dev.nav.no) |
+| PROD  | [https://teameresept-gw.nav.no](https://teameresept-gw.nav.no)                         | 
 
 
 ## Versjonering

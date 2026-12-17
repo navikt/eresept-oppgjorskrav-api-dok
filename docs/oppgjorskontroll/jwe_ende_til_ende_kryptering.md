@@ -48,7 +48,7 @@ Forklaring på feltene:
 
 * `alg` – Asymmetrisk algoritme brukt for å kryptere nøkkelen (f.eks. `RSA-OAEP-256`)
 * `enc` – Symmetrisk algoritme brukt på innholdet (f.eks. `A256GCM`)
-* `kid` – ID til nøkkelen som brukes (matcher en JWK fra KUHR sitt nøkkelsett)
+* `kid` – ID til nøkkelen som brukes
 * `typ` – Typen token, ofte `JWT`
 * `cty` – Content type (innholdstype), ofte også `JWT`
 * `zip` – Valgfri kompresjonsalgoritme brukt før kryptering (f.eks. `DEF`)
