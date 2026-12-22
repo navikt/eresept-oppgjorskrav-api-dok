@@ -324,6 +324,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+        '422':
+          description: Feil under dekryptering.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
         '451':
           description: Konsumenten mangler avtale.
           content:
@@ -436,6 +442,12 @@ paths:
                 $ref: '#/components/schemas/ProblemDetail'
         '413':
           description: Payload for stor.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '422':
+          description: Feil under dekryptering.
           content:
             application/problem+json:
               schema:

@@ -87,7 +87,8 @@ Dersom `helseid://claims/client/claims/orgnr_child` claim ikke er tilstede gjør
 | Status | Response | Forklaring                                                                                          |
 |--------|----------|-----------------------------------------------------------------------------------------------------|
 | 401    |          | Feil under autentisering                                         |
-| 403    |          | Forbidden |
+| 403    |          | Forbidden  |
+| 422      | | Dekrypteringsfeil  |
 | 451    |          | Direkteoppgjørsavtale er ikke på plass                                                              |
 
 > **Note**

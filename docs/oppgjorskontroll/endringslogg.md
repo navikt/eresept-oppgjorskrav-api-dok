@@ -1,5 +1,8 @@
 # Endringslogg
 
+## 2026-12-22
+- [Oppgjørskrav](oppgjorskrav.md) — Oppdatert med 422 status
+
 ## 2026-12-14
 - [Takst](../takst/takst.md) — flyttet takst
 - [OpenAPI doc](openapi-external-oppgjorskrav.yaml) — la til openapi doc

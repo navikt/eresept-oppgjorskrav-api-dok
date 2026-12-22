@@ -14,6 +14,7 @@ Endepunkt for innsending av ett oppgjørskrav på JSON format kryptert med JWE.
 |--------|----------|-----------------------------------------------------------------------------------------------------|
 | 204    |          | Oppgjørskrav er validert ok og sendes til videre behandling                                         |
 | 400    |          | Oppgjørskravet er ikke gyldig, f.eks. ikke-validerende XML, ugyldig XAdES signatur på en regning mm |
+| 422    |          | Dekrypteringsfeil, mulig at krypteringsnøkkelen er fjernet |
 | 451    |          | Direkteoppgjørsavtale er ikke på plass                                                              |
 
 ## Valideringer
